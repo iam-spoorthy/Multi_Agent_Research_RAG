@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Agent RAG Research Assistant</title>
+    <!-- Google Fonts import chestunnam typography standard maintain cheyadaniki -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome icons loading -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS style load chestunnam styling rules base chesi -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 1. Background dynamic elements (futuristic neon glows) -->
+    <div class="glow-bg">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <!-- Main application container window -->
+    <div class="app-container">
+        <!-- 2. Header component header stats status lights -->
+        <header class="app-header">
+            <div class="brand">
+                <i class="fa-solid fa-microchip-ai logo-icon"></i>
+                <div class="logo-text">
+                    <h1>Research Copilot</h1>
+                    <span>Multi-Agent Hybrid RAG System</span>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="status-indicator">
+                    <span class="status-dot green"></span>
+                    <span id="sse-status-text">SSE logs connected</span>
+                </div>
+                <div class="stat-badge">
+                    <i class="fa-solid fa-server"></i>
+                    <span>Groq: Llama-3.3-70B</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 3. Main content body dual-pane view structure -->
+        <main class="app-body">
+            
+            <!-- LEFT COLUMN: Input Control, Files list, Chat interaction -->
+            <section class="left-pane">
+                
+                <!-- Documents/Files management widget -->
+                <div class="panel-card glass-panel" id="docs-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-folder-open"></i> Ingested Documents</h2>
+                        <button id="reingest-btn" class="btn btn-secondary btn-sm" title="Documents and indexes manually rebuild">
+                            <i class="fa-solid fa-sync" id="ingest-icon"></i> Ingest Folder
+                        </button>
+                    </div>
+                    <!-- Documents lists container scroll list -->
+                    <div class="docs-list-wrapper scroller">
+                        <ul id="documents-list">
+                            <!-- JS updates these records dynamically -->
+                            <li class="empty-list-placeholder">Folder loading...</li>
+                        </ul>
+                    </div>
+                    <div class="docs-footer">
+                        <span>All files in <code>/documents</code> directory are indexed automatically.</span>
+                    </div>
+                </div>
+
+                <!-- Chat assistant widget -->
+                <div class="panel-card glass-panel flex-grow" id="chat-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-comments"></i> RAG Copilot Assistant</h2>
+                        <span class="active-agent-badge" id="current-agent-badge">Agent: Idle</span>
+                    </div>
+                    <!-- Chat messages window scroll container -->
+                    <div class="chat-messages scroller" id="chat-messages-container">
+                        <div class="message assistant-message">
+                            <div class="message-icon">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <p>Namaskaram! Nenu mee AI Research Assistant. Ee project details or uploaded documents gurinchi emaina prasnalu adagandi. Nenu exact sources verify chesi direct updates and evaluations tho answer isthanu.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Chat query input bar -->
+                    <form id="chat-input-form" class="chat-input-area">
+                        <input type="text" id="query-input" placeholder="Ask a question about documents or web topic..." required autocomplete="off">
+                        <button type="submit" id="send-query-btn" class="btn btn-primary">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+                
+            </section>
+
+            <!-- RIGHT COLUMN: Agent execution streaming log terminal & metrics evaluations -->
+            <section class="right-pane">
+                
+                <!-- Real-time Agent Log terminal console -->
+                <div class="panel-card glass-panel" id="terminal-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-terminal"></i> Live Agent Activity Log</h2>
+                        <button id="clear-logs-btn" class="btn btn-link btn-xs" title="Terminal outputs clear">
+                            <i class="fa-solid fa-trash"></i> Clear
+                        </button>
+                    </div>
+                    <!-- Terminal logs window console scroll -->
+                    <div class="terminal-body scroller" id="terminal-logs-container">
+                        <div class="terminal-line system-line">[System] Agent logs queue scanner running... Waiting for query triggers.</div>
+                    </div>
+                </div>
+
+                <!-- Metrics Evaluation & Router Dashboard -->
+                <div class="panel-card glass-panel" id="metrics-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-chart-simple"></i> Evaluation Insights</h2>
+                        <div class="route-badge" id="route-display">Route: N/A</div>
+                    </div>
+                    
+                    <!-- Performance gauges container -->
+                    <div class="metrics-grid">
+                        
+                        <!-- Metric 1: Faithfulness -->
+                        <div class="metric-card">
+                            <div class="metric-progress-circle" id="metric-faithfulness-circle" style="--percent: 0;">
+                                <div class="circle-inner">
+                                    <span id="score-faithfulness">0%</span>
+                                </div>
+                            </div>
+                            <div class="metric-label">
+                                <h3>Faithfulness</h3>
+                                <p>No hallucinations checks</p>
+                            </div>
+                        </div>
+
+                        <!-- Metric 2: Answer Relevance -->
+                        <div class="metric-card">
+                            <div class="metric-progress-circle" id="metric-relevance-circle" style="--percent: 0;">
+                                <div class="circle-inner">
+                                    <span id="score-relevance">0%</span>
+                                </div>
+                            </div>
+                            <div class="metric-label">
+                                <h3>Relevance</h3>
+                                <p>Query satisfaction</p>
+                            </div>
+                        </div>
+
+                        <!-- Metric 3: Context Precision -->
+                        <div class="metric-card">
+                            <div class="metric-progress-circle" id="metric-precision-circle" style="--percent: 0;">
+                                <div class="circle-inner">
+                                    <span id="score-precision">0%</span>
+                                </div>
+                            </div>
+                            <div class="metric-label">
+                                <h3>Precision</h3>
+                                <p>Source accuracy</p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <!-- Source Context lists -->
+                <div class="panel-card glass-panel flex-grow" id="sources-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-quote-left"></i> Cited Source References</h2>
+                    </div>
+                    <!-- Sources display container scroll list -->
+                    <div class="sources-list-wrapper scroller" id="sources-container">
+                        <div class="empty-sources-placeholder">Query answer results verify aite cited references ikkada dynamically load avthayi.</div>
+                    </div>
+                </div>
+                
+            </section>
+            
+        </main>
+    </div>
+
+    <!-- Script file mapping UI controls logic -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
